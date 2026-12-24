@@ -32,13 +32,17 @@ class BrokenChecker:
 class StandInAgent:
     tool_timeout_seconds = 1
 
-    def __init__(self, outcome=AgentAnswer("Yes."), ticket_title=None):
+    def __init__(self, outcome=AgentAnswer("Yes.", ()), ticket_title=None, corrected_text=""):
         self.outcome = outcome
         self.ticket_title = ticket_title
+        self.corrected_text = corrected_text
         self.was_asked = False
+        self.reported_problems = None
 
     async def answer(self, question, tools, today):
         self.was_asked = True
+        [policies_search] = [tool for tool in tools if tool.name == "policies_search"]
+        policies_search.invoke({"query": question})
         if self.ticket_title:
             [tickets_create] = [tool for tool in tools if tool.name == "tickets_create"]
             await tickets_create.ainvoke(
@@ -48,13 +52,18 @@ class StandInAgent:
             raise self.outcome
         return self.outcome
 
+    async def correct_answer(self, answer, problems):
+        self.reported_problems = problems
+        return AgentAnswer(self.corrected_text, answer.conversation)
 
-def create_stand_in_assistant(checker=None, agent=None):
+
+def create_stand_in_assistant(checker=None, agent=None, answer_checker=None, passages=()):
     return HelpdeskAssistant(
         message_checker=checker or StandInChecker(),
         agent=agent or StandInAgent(),
+        answer_checker=answer_checker,
         redactor=create_redactor("hr@example.com"),
-        policies_search=lambda query: PolicySearchResults(results=[]),
+        policies_search=lambda query: PolicySearchResults(results=list(passages)),
         mcp_server_url="http://unused",
         company_timezone=ZoneInfo("Asia/Kolkata"),
         hr_email="hr@example.com",

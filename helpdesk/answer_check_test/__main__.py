@@ -35,7 +35,7 @@ class FailedCase:
     error: Exception
 
 
-async def check_all(
+async def check_all_answers(
     checker: AnswerChecker, cases: list[AnswerToCheck], calls_per_minute: int
 ) -> list[CheckedCase | FailedCase]:
     async def check_after(delay_seconds: float, case: AnswerToCheck) -> CheckedCase | FailedCase:
@@ -87,7 +87,7 @@ def main() -> None:
         sys.exit(f"Answer check test not run. {error}")
 
     cases = (WRONG_ANSWERS + RIGHT_ANSWERS) * options.repeat
-    results = asyncio.run(check_all(checker, cases, options.calls_per_minute))
+    results = asyncio.run(check_all_answers(checker, cases, options.calls_per_minute))
     checked = [result for result in results if isinstance(result, CheckedCase)]
     failed = [result for result in results if isinstance(result, FailedCase)]
     if not checked:

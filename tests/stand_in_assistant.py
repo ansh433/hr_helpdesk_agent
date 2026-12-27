@@ -37,15 +37,18 @@ class StandInAgent:
         self.ticket_title = ticket_title
         self.corrected_text = corrected_text
         self.was_asked = False
+        self.today = None
+        self.ticket_reply = None
         self.reported_problems = None
 
-    async def answer(self, question, tools, today):
+    async def answer(self, question, tools, today, remember_tool_call):
         self.was_asked = True
+        self.today = today
         [policies_search] = [tool for tool in tools if tool.name == "policies_search"]
         policies_search.invoke({"query": question})
         if self.ticket_title:
             [tickets_create] = [tool for tool in tools if tool.name == "tickets_create"]
-            await tickets_create.ainvoke(
+            self.ticket_reply = await tickets_create.ainvoke(
                 {"title": self.ticket_title, "description": "b", "department": "it"}
             )
         if isinstance(self.outcome, Exception):

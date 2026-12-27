@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 
 from fastapi import FastAPI
 
+from helpdesk.answer_trails.routes import create_answer_trails_router
 from helpdesk.chat.agent import Agent
 from helpdesk.chat.answer_check import AnswerChecker
 from helpdesk.chat.assistant import HelpdeskAssistant
@@ -104,6 +105,7 @@ def create_app() -> FastAPI:
             max_message_length=max_message_length,
         )
     )
+    app.include_router(create_answer_trails_router(token_signing_key))
     if speech_models is not None:
         app.include_router(
             create_voice_router(

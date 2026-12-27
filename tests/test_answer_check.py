@@ -87,6 +87,21 @@ def test_when_the_correction_fails_the_rules_are_quoted_instead(second_answer):
     ]
 
 
+@pytest.mark.parametrize(
+    ("first_answer", "second_answer", "result", "is_finished"),
+    [
+        (GOOD_ANSWER, "", "passed", True),
+        (BAD_ANSWER, GOOD_ANSWER, "corrected", True),
+        (BAD_ANSWER, BAD_ANSWER, "not_confirmed", False),
+    ],
+)
+def test_the_trail_keeps_the_result(saved_trails, first_answer, second_answer, result, is_finished):
+    ask(StandInAnswerChecker(), agent_that_says(first_answer, then=second_answer))
+
+    [trail] = saved_trails
+    assert (trail.answer_check, trail.is_finished) == (result, is_finished)
+
+
 def test_without_a_cited_rule_nothing_is_promised():
     reply = ask(StandInAnswerChecker(), agent_that_says("Two desks.", then="Three.")).json()
 
@@ -104,11 +119,12 @@ def test_an_answer_that_could_not_be_checked_is_not_sent():
     assert ask(BrokenAnswerChecker(), agent_that_says(GOOD_ANSWER)).status_code == 503
 
 
-def test_an_answer_without_policies_is_not_checked():
+def test_an_answer_without_policies_is_not_checked(saved_trails):
     checker = StandInAnswerChecker()
 
     assert ask(checker, agent_that_says("Hello."), passages=()).json()["answer"] == "Hello."
     assert checker.checked_answers == []
+    assert saved_trails[0].answer_check is None
 
 
 def test_the_check_can_be_switched_off():

@@ -4,7 +4,7 @@ Employees of a made-up company, Tamarind Works, ask HR and IT questions by typin
 
 Built with LangGraph, an MCP server, Postgres with pgvector, and Gemini.
 
-![How the parts connect](docs/architecture.png)
+![Architecture: the web page, the app with its agent and checks, the MCP server, Postgres and Gemini](docs/architecture.png)
 
 ## Run it
 
@@ -40,6 +40,8 @@ Everything in the database is made up. To speak a question, press **Speak**, the
 | Bonus | A mock `tickets_create` tool, `docker-compose.yml` and `.env.example` |
 
 ## How a question is handled
+
+![One question, step by step, and where it can be stopped](docs/one-question.png)
 
 1. **Who is asking** comes from the signed login token, never from the message. "I'm from HR" changes nothing.
 2. **Clean-up** in plain code removes invisible characters.
